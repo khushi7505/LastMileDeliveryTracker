@@ -12,6 +12,8 @@ import Customer from "./pages/Customer/Customer";
 import AdminLayout from "./layouts/AdminLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import EditDelivery from "./pages/Admin/EditDelivery";
+import Drivers from "./pages/Admin/Drivers";
+import Customers from "./pages/Admin/Customers";
 
 function App() {
   return (
@@ -32,6 +34,8 @@ function App() {
     }
   />
 
+  
+
   <Route
     path="/deliveries"
     element={
@@ -40,6 +44,23 @@ function App() {
       </ProtectedRoute>
     }
   />
+
+  <Route
+  path="/drivers"
+  element={
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <Drivers />
+    </ProtectedRoute>
+  }
+/>
+ <Route
+  path="/customers"
+  element={
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <Customers />
+    </ProtectedRoute>
+  }
+/>
 
   <Route
     path="/deliveries/edit/:id"
@@ -64,6 +85,8 @@ function App() {
         {/* Customer Route */}
         <Route path="/track" element={<Customer />} />
       </Routes>
+
+      
     </BrowserRouter>
   );
 }

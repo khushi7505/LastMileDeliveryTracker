@@ -9,13 +9,11 @@ import {
 function Sidebar() {
   return (
     <div className="w-64 bg-gray-900 text-white min-h-screen">
-
       <div className="text-2xl font-bold p-6 border-b border-gray-700">
         Admin Panel
       </div>
 
       <nav className="mt-6">
-
         <Link
           to="/admin"
           className="flex items-center gap-3 px-6 py-3 hover:bg-blue-600"
@@ -33,7 +31,7 @@ function Sidebar() {
         </Link>
 
         <Link
-          to="#"
+          to="/drivers"
           className="flex items-center gap-3 px-6 py-3 hover:bg-blue-600"
         >
           <FaUserTie />
@@ -41,13 +39,12 @@ function Sidebar() {
         </Link>
 
         <Link
-          to="#"
+          to="/customers"
           className="flex items-center gap-3 px-6 py-3 hover:bg-blue-600"
         >
           <FaUsers />
           Customers
         </Link>
-
       </nav>
     </div>
   );

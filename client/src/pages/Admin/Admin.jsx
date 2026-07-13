@@ -20,7 +20,14 @@ function Admin() {
     delivered: 0,
   });
 
-  const [recentDeliveries, setRecentDeliveries] = useState([]);
+  const [driverStats, setDriverStats] = useState({
+  totalDrivers: 0,
+  availableDrivers: 0,
+  busyDrivers: 0,
+  recentDrivers: [],
+});
+
+const [recentDeliveries, setRecentDeliveries] = useState([]);
 
   useEffect(() => {
     fetchDashboard();
@@ -37,104 +44,223 @@ function Admin() {
       });
 
       setStats(dashboardRes.data);
+      setRecentDeliveries(dashboardRes.data.recentDeliveries || []);
+      
+     const driverRes = await api.get("/users/driver-stats", {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
-      const deliveryRes = await api.get("/deliveries", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+setDriverStats(driverRes.data);
 
-      setRecentDeliveries(
-        deliveryRes.data.deliveries.slice(0, 5)
-      );
+
+
     } catch (error) {
       console.error(error);
     }
   };
 
   return (
-    <>
-      <h1 className="text-3xl font-bold mb-8">
-        Dashboard
-      </h1>
+  <>
+    {/* Header */}
+    <div className="flex justify-between items-center mb-8">
+      <div>
+        <h1 className="text-4xl font-bold text-gray-800">
+          Admin Dashboard
+        </h1>
+        <p className="text-gray-500 mt-1">
+          Welcome back! Here's an overview of your delivery operations.
+        </p>
+      </div>
+    </div>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    {/* Statistics */}
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
-        <StatCard
-          title="Total Deliveries"
-          value={stats.totalDeliveries}
-          icon={<FaBox />}
-          color="bg-blue-100 text-blue-600"
-        />
+      <StatCard
+        title="Total Deliveries"
+        value={stats.totalDeliveries}
+        icon={<FaBox />}
+        color="bg-blue-100 text-blue-600"
+      />
 
-        <StatCard
-          title="Pending"
-          value={stats.pending}
-          icon={<FaClock />}
-          color="bg-yellow-100 text-yellow-600"
-        />
+      <StatCard
+        title="Pending"
+        value={stats.pending}
+        icon={<FaClock />}
+        color="bg-yellow-100 text-yellow-600"
+      />
 
-        <StatCard
-          title="In Transit"
-          value={stats.inTransit}
-          icon={<FaTruck />}
-          color="bg-purple-100 text-purple-600"
-        />
+      <StatCard
+        title="In Transit"
+        value={stats.inTransit}
+        icon={<FaTruck />}
+        color="bg-purple-100 text-purple-600"
+      />
 
-        <StatCard
-          title="Delivered"
-          value={stats.delivered}
-          icon={<FaCheckCircle />}
-          color="bg-green-100 text-green-600"
-        />
+      <StatCard
+        title="Delivered"
+        value={stats.delivered}
+        icon={<FaCheckCircle />}
+        color="bg-green-100 text-green-600"
+      />
 
+    </div>
+
+    {/* Chart + Summary */}
+    <div className="grid lg:grid-cols-3 gap-6 mt-8">
+
+      <div className="lg:col-span-2">
+        <DeliveryChart stats={stats} />
       </div>
 
-      {/* Pie Chart */}
-      <DeliveryChart stats={stats} />
+      <div className="bg-white rounded-xl shadow-md p-6">
 
-      {/* Recent Deliveries */}
-      <div className="bg-white rounded-xl shadow-md mt-8 p-6">
-
-        <h2 className="text-xl font-bold mb-4">
-          Recent Deliveries
+        <h2 className="text-xl font-bold mb-6">
+          Delivery Summary
         </h2>
 
-        <table className="w-full">
-          <thead className="border-b">
-            <tr>
-              <th className="text-left py-2">Tracking ID</th>
-              <th className="text-left py-2">Customer</th>
-              <th className="text-left py-2">Status</th>
-            </tr>
-          </thead>
+        <div className="space-y-4">
 
-          <tbody>
-            {recentDeliveries.length > 0 ? (
-              recentDeliveries.map((delivery) => (
-                <tr key={delivery._id} className="border-b">
-                  <td className="py-2">{delivery.trackingId}</td>
-                  <td>{delivery.customerName}</td>
-                  <td>{delivery.status}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan="3"
-                  className="text-center py-4"
-                >
-                  No deliveries found
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          <div className="flex justify-between">
+            <span>Total Deliveries</span>
+            <strong>{stats.totalDeliveries}</strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>Pending</span>
+            <strong className="text-yellow-600">
+              {stats.pending}
+            </strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>Assigned</span>
+            <strong className="text-blue-600">
+              {stats.assigned}
+            </strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>Picked Up</span>
+            <strong className="text-indigo-600">
+              {stats.pickedUp}
+            </strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>In Transit</span>
+            <strong className="text-purple-600">
+              {stats.inTransit}
+            </strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>Delivered</span>
+            <strong className="text-green-600">
+              {stats.delivered}
+            </strong>
+          </div>
+
+        </div>
 
       </div>
-    </>
-  );
+
+    </div>
+
+    {/* Recent Deliveries */}
+    <div className="bg-white rounded-xl shadow-md mt-8 p-6">
+
+      <h2 className="text-xl font-bold mb-6">
+        Recent Deliveries
+      </h2>
+
+      <table className="w-full">
+
+        <thead className="border-b bg-gray-50">
+
+          <tr>
+            <th className="text-left p-3">
+              Tracking ID
+            </th>
+
+            <th className="text-left p-3">
+              Customer
+            </th>
+
+            <th className="text-left p-3">
+              Status
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          {recentDeliveries.length > 0 ? (
+
+            recentDeliveries.map((delivery) => (
+
+              <tr
+                key={delivery._id}
+                className="border-b hover:bg-gray-50"
+              >
+
+                <td className="p-3">
+                  {delivery.trackingId}
+                </td>
+
+                <td>{delivery.customerName}</td>
+
+                <td>
+
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold text-white
+                    ${
+                      delivery.status === "Pending"
+                        ? "bg-yellow-500"
+                        : delivery.status === "Assigned"
+                        ? "bg-blue-500"
+                        : delivery.status === "Picked Up"
+                        ? "bg-indigo-500"
+                        : delivery.status === "In Transit"
+                        ? "bg-purple-500"
+                        : "bg-green-600"
+                    }`}
+                  >
+                    {delivery.status}
+                  </span>
+
+                </td>
+
+              </tr>
+
+            ))
+
+          ) : (
+
+            <tr>
+
+              <td
+                colSpan="3"
+                className="text-center p-5"
+              >
+                No deliveries found.
+              </td>
+
+            </tr>
+
+          )}
+
+        </tbody>
+
+      </table>
+
+    </div>
+  </>
+);
 }
 
-export default Admin;
+export default Admin ;

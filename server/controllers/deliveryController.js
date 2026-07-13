@@ -215,8 +215,8 @@ const updateDeliveryStatus = async (req, res) => {
 const getDriverDeliveries = async (req, res) => {
   try {
     const deliveries = await Delivery.find({
-      assignedDriver: req.params.driverId,
-    });
+      assignedDriver: req.user._id,
+    }).sort({ createdAt: -1 });
 
     res.status(200).json({
       count: deliveries.length,
@@ -228,6 +228,7 @@ const getDriverDeliveries = async (req, res) => {
     });
   }
 };
+
 
 const trackDelivery = async (req, res) => {
   try {

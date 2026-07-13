@@ -1,7 +1,10 @@
 import { useState } from "react";
 import api from "../services/api";
+import { toast } from "react-toastify";
 
 function DeliveryForm({ onDeliveryCreated }) {
+  const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     customerName: "",
     customerPhone: "",
@@ -19,16 +22,25 @@ function DeliveryForm({ onDeliveryCreated }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const data = {
+      customerName: formData.customerName.trim(),
+      customerPhone: formData.customerPhone.trim(),
+      pickupAddress: formData.pickupAddress.trim(),
+      deliveryAddress: formData.deliveryAddress.trim(),
+    };
+
     try {
+      setLoading(true);
+
       const token = localStorage.getItem("token");
 
-      await api.post("/deliveries", formData, {
+      await api.post("/deliveries", data, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      alert("Delivery Created Successfully");
+      toast.success("Delivery created successfully!");
 
       setFormData({
         customerName: "",
@@ -37,63 +49,84 @@ function DeliveryForm({ onDeliveryCreated }) {
         deliveryAddress: "",
       });
 
-      onDeliveryCreated();
+      if (onDeliveryCreated) {
+        onDeliveryCreated();
+      }
     } catch (error) {
-      alert(error.response?.data?.message || "Error");
+      toast.error(
+        error.response?.data?.message || "Failed to create delivery"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-white shadow rounded-lg p-6 mb-8"
-    >
-      <h2 className="text-2xl font-bold mb-6">
-        Create Delivery
+    <div className="bg-white shadow-lg rounded-xl p-6 mb-8">
+      <h2 className="text-2xl font-bold text-gray-800 mb-6">
+        Create New Delivery
       </h2>
 
-      <div className="grid grid-cols-2 gap-4">
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-        <input
-          className="border p-3 rounded"
-          placeholder="Customer Name"
-          name="customerName"
-          value={formData.customerName}
-          onChange={handleChange}
-        />
+          <input
+            type="text"
+            name="customerName"
+            placeholder="Customer Name"
+            value={formData.customerName}
+            onChange={handleChange}
+            required
+            className="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+          />
 
-        <input
-          className="border p-3 rounded"
-          placeholder="Customer Phone"
-          name="customerPhone"
-          value={formData.customerPhone}
-          onChange={handleChange}
-        />
+          <input
+            type="tel"
+            name="customerPhone"
+            placeholder="Customer Phone"
+            value={formData.customerPhone}
+            onChange={handleChange}
+            pattern="[0-9]{10}"
+            maxLength={10}
+            required
+            className="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+          />
 
-        <input
-          className="border p-3 rounded"
-          placeholder="Pickup Address"
-          name="pickupAddress"
-          value={formData.pickupAddress}
-          onChange={handleChange}
-        />
+          <input
+            type="text"
+            name="pickupAddress"
+            placeholder="Pickup Address"
+            value={formData.pickupAddress}
+            onChange={handleChange}
+            required
+            className="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+          />
 
-        <input
-          className="border p-3 rounded"
-          placeholder="Delivery Address"
-          name="deliveryAddress"
-          value={formData.deliveryAddress}
-          onChange={handleChange}
-        />
+          <input
+            type="text"
+            name="deliveryAddress"
+            placeholder="Delivery Address"
+            value={formData.deliveryAddress}
+            onChange={handleChange}
+            required
+            className="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+          />
 
-      </div>
+        </div>
 
-      <button
-        className="mt-5 bg-blue-600 text-white px-6 py-3 rounded"
-      >
-        Create Delivery
-      </button>
-    </form>
+        <button
+          type="submit"
+          disabled={loading}
+          className={`mt-6 w-full md:w-auto px-8 py-3 rounded-lg text-white font-semibold transition ${
+            loading
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700"
+          }`}
+        >
+          {loading ? "Creating Delivery..." : "Create Delivery"}
+        </button>
+      </form>
+    </div>
   );
 }
 

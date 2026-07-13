@@ -41,7 +41,7 @@ router.patch(
 router.get("/", protect, getAllDeliveries);
 
 // Driver Deliveries
-router.get("/driver/:driverId", protect, getDriverDeliveries);
+router.get("/my-deliveries", protect, authorize("agent"), getDriverDeliveries);
 
 
 router.get("/track/:trackingId", trackDelivery);

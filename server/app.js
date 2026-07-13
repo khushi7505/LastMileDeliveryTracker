@@ -7,7 +7,6 @@ const authRoutes = require("./routes/authRoutes");
 const deliveryRoutes = require("./routes/deliveryRoutes");
 const userRoutes = require("./routes/userRoutes");
 
-
 dotenv.config();
 
 const app = express();
