@@ -1,3 +1,5 @@
+
+
 import { useEffect, useState } from "react";
 import StatCard from "../../components/StatCard";
 import DeliveryChart from "../../components/DeliveryChart";
@@ -64,16 +66,17 @@ setDriverStats(driverRes.data);
   return (
   <>
     {/* Header */}
-    <div className="flex justify-between items-center mb-8">
-      <div>
-        <h1 className="text-4xl font-bold text-gray-800">
-          Admin Dashboard
-        </h1>
-        <p className="text-gray-500 mt-1">
-          Welcome back! Here's an overview of your delivery operations.
-        </p>
-      </div>
-    </div>
+    <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 rounded-2xl shadow-lg p-8 mb-8 text-white">
+
+  <h1 className="text-4xl font-bold">
+    Welcome Back, Admin 👋
+  </h1>
+
+  <p className="mt-2 text-blue-100 text-lg">
+    Monitor deliveries, drivers, and operations from one place.
+  </p>
+
+</div>
 
     {/* Statistics */}
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -264,3 +267,4 @@ setDriverStats(driverRes.data);
 }
 
 export default Admin ;
+

@@ -159,6 +159,21 @@ const deleteDriver = async (req, res) => {
     });
   }
 };
+
+const getAllCustomers = async (req, res) => {
+  try {
+    const customers = await User.find({
+      role: "customer",
+    }).select("-password");
+
+    res.status(200).json(customers);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching customers",
+      error: error.message,
+    });
+  }
+};
 module.exports = {
   getAgents,
   getDriverStats,
@@ -166,4 +181,5 @@ module.exports = {
 createDriver,
   updateDriver,
    deleteDriver,
+   getAllCustomers,
 };

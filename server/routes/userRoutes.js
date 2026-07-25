@@ -8,6 +8,7 @@ const {
   createDriver,
    updateDriver,
     deleteDriver,
+    getAllCustomers,
 } = require("../controllers/userController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -61,5 +62,11 @@ router.delete(
   deleteDriver
 );
 
+router.get(
+  "/customers",
+  protect,
+  authorize("admin"),
+  getAllCustomers
+);
 
 module.exports = router;
