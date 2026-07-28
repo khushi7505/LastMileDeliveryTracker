@@ -153,25 +153,7 @@ For deployment, update `VITE_API_URL` to your deployed backend URL:
 VITE_API_URL=https://lastmiledeliverytracker.onrender.com/api
 ```
 
----
 
-## 📸 Screenshots
-
-### Login Page
-
-_Add screenshot here_
-
-### Dashboard
-
-_Add screenshot here_
-
-### Drivers Management
-
-_Add screenshot here_
-
-### Deliveries Management
-
-_Add screenshot here_
 
 ---
 
